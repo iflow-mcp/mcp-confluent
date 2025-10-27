@@ -1,5 +1,5 @@
 import { KafkaJS } from "@confluentinc/kafka-javascript";
-import { pino } from "pino";
+import pino, { Logger } from "pino";
 
 const logLevel = process.env.LOG_LEVEL || "info";
 
@@ -17,11 +17,11 @@ export const logger = pino(
       },
     },
   },
-  pino.destination(2),
+  pino.destination({ dest: 2 }),
 );
 
 // Map Kafka log levels to Pino levels
-const levelMap: Record<KafkaJS.logLevel, pino.Level> = {
+const levelMap: Record<KafkaJS.logLevel, string> = {
   [KafkaJS.logLevel.NOTHING]: "trace",
   [KafkaJS.logLevel.ERROR]: "error",
   [KafkaJS.logLevel.WARN]: "warn",
@@ -31,7 +31,7 @@ const levelMap: Record<KafkaJS.logLevel, pino.Level> = {
 
 // Create a logger with the given namespace and level
 const createKafkaLogger = (
-  baseLogger: pino.Logger,
+  baseLogger: Logger,
   namespace: string,
   logLevel?: KafkaJS.logLevel,
 ): KafkaJS.Logger => {
